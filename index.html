@@ -25,11 +25,89 @@
     width: auto;
     height: auto;
   }
+  #textContainer {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+  .textBox {
+    background: rgba(0, 0, 0, 0.85);
+    border: 3px solid #ffcc00;
+    padding: 15px 20px;
+    font-family: 'Courier New', monospace;
+    color: #ffffff;
+    font-size: 16px;
+    line-height: 1.6;
+    max-width: 800px;
+    margin: 0 auto;
+    box-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: opacity 0.5s, transform 0.5s;
+    pointer-events: auto;
+  }
+  .textBox.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .textBox.bottom {
+    transform: translateY(20px);
+  }
+  .textBox.bottom.show {
+    transform: translateY(0);
+  }
+  #continueBtn {
+    background: #ffcc00;
+    border: 2px solid #fff;
+    color: #000;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 10px 20px;
+    margin-top: 10px;
+    cursor: pointer;
+    display: inline-block;
+    animation: blink 1s infinite;
+    pointer-events: auto;
+  }
+  #continueBtn:hover {
+    background: #fff;
+    color: #ffcc00;
+  }
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0.5; }
+  }
+  @media (max-width: 768px) {
+    .textBox {
+      font-size: 12px;
+      padding: 10px 15px;
+      max-width: 90%;
+    }
+    #continueBtn {
+      font-size: 12px;
+      padding: 8px 15px;
+    }
+  }
 </style>
 </head>
 <body>
 
 <canvas id="game"></canvas>
+
+<div id="textContainer">
+  <div id="topText" class="textBox"></div>
+  <div id="bottomText" class="textBox bottom"></div>
+</div>
 
 <script>
 const canvas = document.getElementById("game");
@@ -206,7 +284,175 @@ function drawInsect(x, y) {
   ctx.fillRect(x+1, y-1, 1, 1);
 }
 
-bg.onload = () => loop();
+bg.onload = () => {
+  loop();
+  startStory();
+};
+
+// ===== SISTEMA DE HISTORIA RPG =====
+const story = [
+  {
+    top: "En la luminiscente pradera del éter, en el Año ∞ (o quizá 28 de abril del Viejo Tiempo), se abre un claro entre cipreses celestiales y robles de eternidad.",
+    bottom: "Allá, donde el río del Logos fluye silente, discurre la escena que ahora relato, con el zorro de astucia y el búho de sabiduría como testigos."
+  },
+  {
+    top: "Desde el umbral de las Almenas‑Aureas, aparece Friedrich Hölderlin, el poeta de la selva y del susurro, andando con paso ligero entre las flores que no marchitan.",
+    bottom: "Tras él danza un pequeño girasol, \"o Sonnenblume mei­ne\", que murmura versos antiguos: \"Mit geliebtem Blick, O Rose, betracht' ich die Flügel…\""
+  },
+  {
+    top: "Hölderlin alza la vista: al fondo, en un templete de mármol transparente, se encuentra Georg Wilhelm Friedrich Hegel, sereno en su toga diáfana.",
+    bottom: "Como un arquitecto del absoluto que contempla su obra ya consumada. Unas palomas de plata trazan círculos en el aire, portadoras del espíritu de la dialéctica."
+  },
+  {
+    top: "Hölderlin se aproxima con reverencia y un leve temblor de alegría infantil.",
+    bottom: "— «Salve, amigo del Espíritu que gira y retorna; vengo desde el bosque de \"Nähe\" y desde la montaña del canto, para atravesar este vasto claro de eternidad…»."
+  },
+  {
+    top: "Hegel alza la mano, y los rubíes de su anillo titilan con la luz cósmica. Una sonrisa suave cruza su rostro, como un pensamiento que ha escrito el mundo.",
+    bottom: "— «Bienvenido seas, Friedrich. Aquí ya no hay separación — gleichwie der Strom und das Meer. Ven, siéntate a la orilla del Logos, bebe del vaso que no se vacía.»."
+  },
+  {
+    top: "Ellos se sientan junto a un estanque que refleja estrellas antiguas, en cuyo lecho nadan peces de ámbar que llevan los nombres de antiguas formas:",
+    bottom: "Ser, Nada, Otro, Sí. Y mientras la brisa trae el aroma de lirios y de témenos, Hölderlin susurra..."
+  },
+  {
+    top: "— «Oh dulce corriente, oh chaos ordenado, mi canto resonó en la tierra, y ahora, en esta esfera sin tiempo, escucho su eco.",
+    bottom: "¿Qué forma asume ahora la poesía, cuando el discurso ha devenido absoluta plenitud?»"
+  },
+  {
+    top: "Hegel inclina la cabeza, como quien examina un concepto y luego lo libera.",
+    bottom: "— «La poesía es el puente que conecta lo sensible con lo absoluto. Aquí no es superflua, sino esencial: tu verso se une al Hegel'schen Geist, y juntos danzan en la esfera de lo divino.»"
+  },
+  {
+    top: "De repente, un ciervo cubierto de musgo surge tras ellos, y en sus astas florecen palabras: \"Freiheit\", \"Liebe\", \"Gedächtnis\".",
+    bottom: "El ciervo inclina la cabeza en saludo, y desaparece entre los árboles como un espectro benéfico. Hölderlin aplaude con las palmas abiertas, riendo."
+  },
+  {
+    top: "— «¡Oh gozoso encuentro! He traído un fragmento de mi libro para que lo guardemos en la biblioteca de las almas».",
+    bottom: "Hegel toma el pergamino etéreo que flota en el aire, la portada brillando como luna hidria, y lo desliza en un atril de cristal que flota sobre el estanque."
+  },
+  {
+    top: "— «Aquí quedará, junto a las obras del Espíritu absoluto. Pero más allá del archivo, el acto mismo del canto es lo que vive eternamente».",
+    bottom: "Un coro de ruiseñores de plata entona entonces un himno—no en palabras, sino en pureza de sonido—y la pradera silente se llena de tremores de luz."
+  },
+  {
+    top: "Hölderlin se pone en pie, extiende los brazos al cielo, y pronuncia:",
+    bottom: "— «Ad vena cordis, ad lyra divina: que mi voz se funda con la brisa, que sea el verso que canta sin cantar, resonando en el claro interminable»."
+  },
+  {
+    top: "Hegel se une a ese gesto; ambos se alzan, se transforman en siluetas de oro y marfil, y suben lentamente hacia el cenit.",
+    bottom: "Dejando detrás el estanque, los cipreses y el susurro del viento. Alzándose en la aurora perpetua, el búho filosófico parpadea, el zorro risueño ziga‑zaguea..."
+  },
+  {
+    top: "Y así, en un instante que abarca siglos, se cierra la escena.",
+    bottom: "En el claro eterno, cuando la luz se vuelve canto, el poeta y el filósofo se dan la mano –no como maestro y discípulo, sino como dos peregrinos de lo infinito."
+  },
+  {
+    top: "Y el tiempo, ese viejo y amable viajero, se detiene a contemplar.",
+    bottom: "Lugar: Bosque de Hélade‑Aurea, 12 de Septembris, A Mille et quatro cientos et plus. ••• FIN •••"
+  }
+];
+
+let currentScene = 0;
+let charIndexTop = 0;
+let charIndexBottom = 0;
+let typingTop = false;
+let typingBottom = false;
+const typingSpeed = 50; // ms por carácter
+
+const topTextEl = document.getElementById('topText');
+const bottomTextEl = document.getElementById('bottomText');
+
+function startStory() {
+  showScene(0);
+}
+
+function showScene(index) {
+  if (index >= story.length) {
+    // Historia terminada
+    topTextEl.innerHTML = '<div style="text-align:center;">✨ FIN DE LA HISTORIA ✨</div>';
+    bottomTextEl.innerHTML = '<div style="text-align:center;">Presiona F5 para volver a empezar</div>';
+    topTextEl.classList.add('show');
+    bottomTextEl.classList.add('show');
+    return;
+  }
+  
+  currentScene = index;
+  charIndexTop = 0;
+  charIndexBottom = 0;
+  topTextEl.innerHTML = '';
+  bottomTextEl.innerHTML = '';
+  topTextEl.classList.remove('show');
+  bottomTextEl.classList.remove('show');
+  
+  // Mostrar cajas con animación
+  setTimeout(() => {
+    topTextEl.classList.add('show');
+    bottomTextEl.classList.add('show');
+    typeText();
+  }, 300);
+}
+
+function typeText() {
+  typingTop = true;
+  typingBottom = true;
+  
+  const topText = story[currentScene].top;
+  const bottomText = story[currentScene].bottom;
+  
+  const topInterval = setInterval(() => {
+    if (charIndexTop < topText.length) {
+      topTextEl.textContent += topText[charIndexTop];
+      charIndexTop++;
+    } else {
+      clearInterval(topInterval);
+      typingTop = false;
+      checkTypingComplete();
+    }
+  }, typingSpeed);
+  
+  const bottomInterval = setInterval(() => {
+    if (charIndexBottom < bottomText.length) {
+      bottomTextEl.textContent += bottomText[charIndexBottom];
+      charIndexBottom++;
+    } else {
+      clearInterval(bottomInterval);
+      typingBottom = false;
+      checkTypingComplete();
+    }
+  }, typingSpeed);
+}
+
+function checkTypingComplete() {
+  if (!typingTop && !typingBottom) {
+    showContinueButton();
+  }
+}
+
+function showContinueButton() {
+  const btn = document.createElement('button');
+  btn.id = 'continueBtn';
+  btn.textContent = '▶ CONTINUAR';
+  btn.onclick = () => {
+    btn.remove();
+    topTextEl.classList.remove('show');
+    bottomTextEl.classList.remove('show');
+    setTimeout(() => {
+      showScene(currentScene + 1);
+    }, 500);
+  };
+  bottomTextEl.appendChild(btn);
+}
+
+// Permitir avanzar con tecla ENTER o ESPACIO
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    const btn = document.getElementById('continueBtn');
+    if (btn) {
+      btn.click();
+    }
+  }
+});
 </script>
 
 </body>
